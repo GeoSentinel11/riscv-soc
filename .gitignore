@@ -1,0 +1,13 @@
+# Simulation executables
+simulation/*
+
+# Waveform files
+*.vcd
+*.fst
+*.lxt
+
+# Temporary files
+*.o
+*.out
+*.log
+
