@@ -1,0 +1,20 @@
+read_verilog rtl/riscv_cpu.v
+read_verilog rtl/instruction_decoder.v
+read_verilog rtl/immediate_generator.v
+read_verilog rtl/main_control.v
+read_verilog rtl/alu_control.v
+read_verilog rtl/program_counter.v
+read_verilog rtl/data_memory.v
+read_verilog rtl/branch_jump_target.v
+read_verilog rtl/alu_operand_mux.v
+read_verilog rtl/instruction_memory.v
+read_verilog rtl/next_pc_mux.v
+read_verilog rtl/writeback_mux.v
+read_verilog ../riscv_register_file/rtl/register_file.v
+read_verilog ../riscv_alu/rtl/alu.v
+read_verilog ../riscv_branch_comparator/rtl/branch_comparator.v
+
+hierarchy -check -top riscv_cpu
+synth -top riscv_cpu
+check
+stat

@@ -1,0 +1,15 @@
+RISC-V CPU — Initial Logic Synthesis Report
+
+Tool: Yosys 0.52
+Top module: riscv_cpu
+Synthesis type: Generic logic synthesis
+
+Total generic cells: 11121
+Enabled flip-flop cells: 3072
+Structural problems: 0
+
+Important:
+These are generic synthesis statistics, not technology-mapped
+standard-cell area or transistor counts.
+
+Memory structures were mapped into generic logic.
