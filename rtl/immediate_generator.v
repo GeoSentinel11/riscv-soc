@@ -2,7 +2,7 @@
 `timescale 1ns/1ps
 
 module immediate_generator(
-    input wire [31:0] instruction,
+    input wire [31:7] instruction,
     input wire [2:0] imm_type,
     output reg [31:0] immediate
 );

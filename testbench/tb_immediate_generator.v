@@ -8,7 +8,7 @@ integer passed=0;
 integer failed = 0;
 
 immediate_generator uut(
-.instruction(instruction),
+.instruction(instruction[31:7]),
 .imm_type(imm_type),
 .immediate(immediate)
 );

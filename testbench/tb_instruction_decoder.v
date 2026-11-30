@@ -9,7 +9,7 @@ wire [4:0] rs2;
 wire [6:0] funct7;
 
 wire reg_write, mem_read, mem_write;
-wire mem_to_reg, alu_src, branch, jump;
+wire alu_src, branch, jump;
 wire [1:0] alu_op;
 
 integer passed=0;
@@ -26,7 +26,6 @@ instruction_decoder uut (
     .reg_write(reg_write),
     .mem_read(mem_read),
     .mem_write(mem_write),
-    .mem_to_reg(mem_to_reg),
     .alu_src(alu_src),
     .branch(branch),
     .jump(jump),
@@ -37,7 +36,6 @@ task check_result;
 input expected_reg_write;
 input expected_mem_read;
 input expected_mem_write;
-input expected_mem_to_reg;
 input expected_alu_src;
 input expected_branch;
 input expected_jump;
@@ -49,7 +47,6 @@ begin
             reg_write == expected_reg_write &&
             mem_read == expected_mem_read &&
             mem_write == expected_mem_write &&
-            mem_to_reg == expected_mem_to_reg &&
             alu_src == expected_alu_src &&
             branch == expected_branch &&
             jump == expected_jump &&
@@ -61,8 +58,8 @@ begin
         else begin
             $display("FAIL: %0s", test_name);
             failed = failed + 1;
-            $display("Actual: reg_write=%b mem_read=%b mem_write=%b mem_to_reg=%b alu_src=%b branch=%b jump=%b alu_op=%b",
-                reg_write, mem_read, mem_write, mem_to_reg,
+            $display("Actual: reg_write=%b mem_read=%b mem_write=%b alu_src=%b branch=%b jump=%b alu_op=%b",
+                reg_write, mem_read, mem_write,
                 alu_src, branch, jump, alu_op);
         end
 end
@@ -75,7 +72,7 @@ initial begin
     // Test 1: R-type ADD
     instruction = 32'h002081B3;
     #10;
-    check_result(1,0,0,0,0,0,0,2'b10,"R-type ADD");
+    check_result(1,0,0,0,0,0,2'b10,"R-type ADD");
 
     // Test 1B: Verify R-type ADD field extraction
     if (
@@ -100,7 +97,7 @@ initial begin
     // Test 2: I-type ADDI
     instruction = 32'h00A08193;
     #10;
-    check_result(1,0,0,0,1,0,0,2'b10,"I-type ADDI");
+    check_result(1,0,0,1,0,0,2'b10,"I-type ADDI");
 
     // Test 2B: Verify I-type ADDI field extraction
     if (
@@ -125,7 +122,7 @@ initial begin
     // Test 3: Load LW
     instruction = 32'h0000A283;
     #10;
-    check_result(1,1,0,1,1,0,0,2'b00,"Load LW");
+    check_result(1,1,0,1,0,0,2'b00,"Load LW");
 
 
     // Test 3B: Verify LW field extraction
@@ -150,7 +147,7 @@ initial begin
     // Test 4: Store SW
     instruction = 32'h0050A023;
     #10;
-    check_result(0,0,1,0,1,0,0,2'b00,"Store SW");
+    check_result(0,0,1,1,0,0,2'b00,"Store SW");
     
     // Test 4B: Verify S-type SW field extraction
     if (
@@ -175,7 +172,7 @@ initial begin
     // Test 5: Branch BEQ
     instruction = 32'h00208063;
     #10;
-    check_result(0,0,0,0,0,1,0,2'b01,"Branch BEQ");
+    check_result(0,0,0,0,1,0,2'b01,"Branch BEQ");
     
     // Test 5B: Verify B-type BEQ field extraction
     if (
@@ -200,7 +197,7 @@ initial begin
     // Test 6: JAL
     instruction = 32'h000000EF;
     #10;
-    check_result(1,0,0,0,0,0,1,2'b00,"Jump JAL");
+    check_result(1,0,0,0,0,1,2'b00,"Jump JAL");
     
 
     // Test 6B: Verify J-type JAL field extraction
@@ -226,7 +223,7 @@ initial begin
     // Test 7: JALR
     instruction = 32'h000100E7;
     #10;
-    check_result(1,0,0,0,1,0,1,2'b00,"Jump JALR");
+    check_result(1,0,0,1,0,1,2'b00,"Jump JALR");
     
     // Test 7B: Verify JALR field extraction
     if (
@@ -251,7 +248,7 @@ initial begin
     // Test 8: LUI
     instruction = 32'h123450B7;
     #10;
-    check_result(1,0,0,0,0,0,0,2'b00,"LUI");
+    check_result(1,0,0,0,0,0,2'b00,"LUI");
     
     // Test 8B: Verify U-type LUI field extraction
     if (
@@ -276,7 +273,7 @@ initial begin
     // Test 9: AUIPC
     instruction = 32'h12345097;
     #10;
-    check_result(1,0,0,0,0,0,0,2'b00,"AUIPC");
+    check_result(1,0,0,0,0,0,2'b00,"AUIPC");
     
     
     // Test 9B: Verify U-type AUIPC field extraction
@@ -302,7 +299,7 @@ initial begin
     // Test 10: Invalid opcode
     instruction = 32'hFFFFFFFF;
     #10;
-    check_result(0,0,0,0,0,0,0,2'b00,"Invalid opcode");
+    check_result(0,0,0,0,0,0,2'b00,"Invalid opcode");
 
     $display("\n-----------------------------");
     $display("TOTAL PASSED: %0d", passed);

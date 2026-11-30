@@ -23,10 +23,8 @@ module main_control(
     output reg [2:0] imm_type,
 
     output reg [1:0] pc_select,
-    output reg [1:0] target_select,
+    output reg [1:0] target_select
 
-    output reg branch_enable,
-    output reg jump_enable
 );
 
     // Identify instruction subtypes
@@ -48,7 +46,7 @@ module main_control(
         mem_write = mem_write_in;
 
         alu_a_select = 2'b00;
-        alu_b_select = alu_src | jump;
+        alu_b_select = alu_src | jump |is_lui | is_auipc;
 
         writeback_select = 3'b000;
         imm_type = 3'b000;
@@ -56,8 +54,6 @@ module main_control(
         pc_select = 2'b00;
         target_select = 2'b00;
 
-        branch_enable = branch;
-        jump_enable = jump;
 
         // Immediate format selection
         if (mem_write)

@@ -21,8 +21,6 @@ module tb_main_control;
     wire [2:0] imm_type;
     wire [1:0] pc_select;
     wire [1:0] target_select;
-    wire branch_enable;
-    wire jump_enable;
 
     integer passed = 0;
     integer failed = 0;
@@ -44,9 +42,7 @@ module tb_main_control;
         .writeback_select(writeback_select),
         .imm_type(imm_type),
         .pc_select(pc_select),
-        .target_select(target_select),
-        .branch_enable(branch_enable),
-        .jump_enable(jump_enable)
+        .target_select(target_select)
     );
 
     task check_result;
@@ -59,8 +55,6 @@ module tb_main_control;
         input [2:0] expected_imm;
         input [1:0] expected_pc;
         input [1:0] expected_target;
-        input expected_branch;
-        input expected_jump;
         input [255:0] test_name;
 
         begin
@@ -75,20 +69,18 @@ module tb_main_control;
                 writeback_select === expected_wb &&
                 imm_type === expected_imm &&
                 pc_select === expected_pc &&
-                target_select === expected_target &&
-                branch_enable === expected_branch &&
-                jump_enable === expected_jump
+                target_select === expected_target
             ) begin
                 $display("PASS: %0s", test_name);
                 passed = passed + 1;
             end
             else begin
                 $display("FAIL: %0s", test_name);
-                $display("Actual: RW=%b MR=%b MW=%b A=%b B=%b WB=%b IMM=%b PC=%b TARGET=%b BR=%b J=%b",
+                $display("Actual: RW=%b MR=%b MW=%b A=%b B=%b WB=%b IMM=%b PC=%b TARGET=%b",
                     reg_write, mem_read, mem_write,
                     alu_a_select, alu_b_select,
                     writeback_select, imm_type,
-                    pc_select, target_select,
+                    pc_select, target_select);
                     branch_enable, jump_enable);
                 failed = failed + 1;
             end
@@ -108,14 +100,14 @@ module tb_main_control;
         branch = 0;
         jump = 0;
         check_result(1,0,0,2'b00,0,3'b000,3'b000,
-                     2'b00,2'b00,0,0,"R TYPE");
+                     2'b00,2'b00,"R TYPE");
 
         // Test 2: I-type arithmetic
         opcode = 7'b0010011;
         reg_write_in = 1;
         alu_src = 1;
         check_result(1,0,0,2'b00,1,3'b000,3'b000,
-                     2'b00,2'b00,0,0,"I TYPE");
+                     2'b00,2'b00,"I TYPE");
 
         // Test 3: Load
         opcode = 7'b0000011;
@@ -124,7 +116,7 @@ module tb_main_control;
         mem_write_in = 0;
         alu_src = 1;
         check_result(1,1,0,2'b00,1,3'b001,3'b000,
-                     2'b00,2'b00,0,0,"LOAD");
+                     2'b00,2'b00,"LOAD");
 
         // Test 4: Store
         opcode = 7'b0100011;
@@ -133,7 +125,7 @@ module tb_main_control;
         mem_write_in = 1;
         alu_src = 1;
         check_result(0,0,1,2'b00,1,3'b000,3'b001,
-                     2'b00,2'b00,0,0,"STORE");
+                     2'b00,2'b00,"STORE");
 
         // Test 5: Branch not taken
         opcode = 7'b1100011;
@@ -143,12 +135,12 @@ module tb_main_control;
         jump = 0;
         branch_taken = 0;
         check_result(0,0,0,2'b00,0,3'b000,3'b010,
-                     2'b00,2'b00,1,0,"BRANCH NOT TAKEN");
+                     2'b00,2'b00,"BRANCH NOT TAKEN");
 
         // Test 6: Branch taken
         branch_taken = 1;
         check_result(0,0,0,2'b00,0,3'b000,3'b010,
-                     2'b01,2'b00,1,0,"BRANCH TAKEN");
+                     2'b01,2'b00,"BRANCH TAKEN");
 
         // Test 7: JAL
         opcode = 7'b1101111;
@@ -156,24 +148,24 @@ module tb_main_control;
         branch = 0;
         jump = 1;
         check_result(1,0,0,2'b01,1,3'b010,3'b100,
-                     2'b10,2'b01,0,1,"JAL");
+                     2'b10,2'b01,"JAL");
 
         // Test 8: JALR
         opcode = 7'b1100111;
         check_result(1,0,0,2'b00,1,3'b010,3'b000,
-                     2'b10,2'b10,0,1,"JALR");
+                     2'b10,2'b10,"JALR");
 
         // Test 9: LUI
         opcode = 7'b0110111;
         jump = 0;
         alu_src = 1;
         check_result(1,0,0,2'b10,1,3'b011,3'b011,
-                     2'b00,2'b00,0,0,"LUI");
+                     2'b00,2'b00,"LUI");
 
         // Test 10: AUIPC
         opcode = 7'b0010111;
         check_result(1,0,0,2'b01,1,3'b000,3'b011,
-                     2'b00,2'b00,0,0,"AUIPC");
+                     2'b00,2'b00,"AUIPC");
 
         // Test 11: Invalid opcode, all decoder controls disabled
         opcode = 7'b1111111;
@@ -184,7 +176,7 @@ module tb_main_control;
         branch = 0;
         jump = 0;
         check_result(0,0,0,2'b00,0,3'b000,3'b000,
-                     2'b00,2'b00,0,0,"INVALID OPCODE");
+                     2'b00,2'b00,"INVALID OPCODE");
 
         $display("--------------------------------");
         $display("TOTAL PASSED: %0d", passed);
